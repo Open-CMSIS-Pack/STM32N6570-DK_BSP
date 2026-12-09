@@ -166,3 +166,15 @@ FSBL_LRUN Layer with connections can be used to create [Reference Applications](
         - Save launch.json
         - Click **Load & Debug application** button and now program should wait in main function to start debug
         - With Continue (F5) button, application should run in development mode
+
+- **Memory Access Mechanisms:** If a RAM region is unavailable after reset, initialize it in `launch.json` to enable general memory access before the application initializes the region. In both `initCommands` and `customResetCommands`, place the device-specific commands after `thbreak main` (or before the first `continue`).
+  - Example, how to enable AXISRAM3 memory region with required clocks and power on, so the debugger can access the memory:
+
+     ```jsonc
+         ...
+         "thbreak main",
+         "set {unsigned int}0x56028254 = (*(unsigned int *)0x56028254 | 0x00001000)", // __HAL_RCC_RAMCFG_CLK_ENABLE(); enable the RAMCFG peripheral clock.
+         "set {unsigned int}0x56028A4C = 0x00000001", // __HAL_RCC_AXISRAM3_MEM_CLK_ENABLE(); enable the AXISRAM3 memory clock.
+         "set {unsigned int}0x52023100 = (*(unsigned int *)0x52023100 & ~0x00100000)", // CLEAR_BIT SRAMSD (bit 20) to Power on AXISRAM3.
+         ...
+     ```
