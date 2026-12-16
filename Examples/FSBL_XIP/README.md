@@ -96,7 +96,7 @@ Once the application runs, the `LD1_green` LED (GPIO PO.01) blink in an infinite
         - Click **Load & Debug application** button and now program should wait in main function to start debug
         - With Continue (F5) button, configured `LD1_green` (GPIO PO.01) LED should blink in flash/development mode
 
-- **Memory Access Mechanisms:** If a RAM region is unavailable after reset, initialize it in `launch.json` to enable general memory access before the application initializes the region. In both `initCommands` and `customResetCommands`, place the device-specific commands after `tbreak JumpToApplication` (or before the first `continue`).
+- **Memory Access Provisions:** If a RAM region is unavailable after reset, enable it in `launch.json` before the application accesses the region. In both `initCommands` and `customResetCommands`, place the device-specific commands after `tbreak JumpToApplication`.
   - Example, how to enable AXISRAM3 memory region with required clocks and power on, so the debugger can access the memory:
 
      ```jsonc
