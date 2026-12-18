@@ -79,7 +79,7 @@ Once the application runs, the `LD1_green` LED (GPIO PO.01) blink in an infinite
                 "load out/Appli/STM32N657X0HxQ/Debug/Appli.hex",
                 "set $pc = Reset_Handler",
                 "set $sp = (int) &Image$$ARM_LIB_STACK$$ZI$$Limit",
-                "thbreak main"
+                "tbreak main"
             ```
 
             - add commands into customResetCommands
@@ -92,10 +92,24 @@ Once the application runs, the `LD1_green` LED (GPIO PO.01) blink in an infinite
                 "load out/Appli/STM32N657X0HxQ/Debug/Appli.hex",
                 "set $pc = Reset_Handler",
                 "set $sp = (int) &Image$$ARM_LIB_STACK$$ZI$$Limit",
-                "thbreak main",
+                "tbreak main",
                 "continue"
             ```
 
         - Save launch.json
         - Click **Load & Debug application** button and now program should wait in main function to start debug
         - With Continue (F5) button, configured `LD1_green` (GPIO PO.01) LED should blink in development mode
+
+- **Memory Access Provisions:** If a RAM region is unavailable after reset, enable it in `launch.json` before the application accesses the region. In both `initCommands` and `customResetCommands`, place the device-specific commands after `tbreak main` (or `thbreak main`).
+  - Example, how to enable AXISRAM3 memory region with required clocks and power on, so the debugger can access the memory:
+
+     ```jsonc
+         ...
+         "thbreak main",
+         "set {unsigned int}0x56028254 = (*(unsigned int *)0x56028254 | 0x00001000)", // __HAL_RCC_RAMCFG_CLK_ENABLE(); enable the RAMCFG peripheral clock.
+         "set {unsigned int}0x56028A4C = 0x00000001", // __HAL_RCC_AXISRAM3_MEM_CLK_ENABLE(); enable the AXISRAM3 memory clock.
+         "set {unsigned int}0x52023100 = (*(unsigned int *)0x52023100 & ~0x00100000)", // CLEAR_BIT SRAMSD (bit 20) to Power on AXISRAM3.
+         ...
+     ```
+
+> By default this project does not use `AXISRAM3`, so the commands above are not required.
