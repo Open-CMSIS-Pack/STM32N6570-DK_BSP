@@ -116,3 +116,5 @@ is available with various real-time operating systems, for example RTX5 or FreeR
          "set {unsigned int}0x52023100 = (*(unsigned int *)0x52023100 & ~0x00100000)", // CLEAR_BIT SRAMSD (bit 20) to Power on AXISRAM3.
          ...
      ```
+
+> By default this project does not use `AXISRAM3`, so the commands above are not required.
